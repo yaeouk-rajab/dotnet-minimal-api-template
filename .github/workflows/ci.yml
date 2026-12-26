@@ -86,6 +86,9 @@ jobs:
       - name: Build API image
         run: docker build -t projectname-api:ci .
 
+      - name: Smoke-test API image
+        run: .github/scripts/smoke-test.sh projectname-api:ci
+
       # Optional: remove with workers/
       - name: Build worker image
         run: docker build -t projectname-worker:ci -f Dockerfile.worker .

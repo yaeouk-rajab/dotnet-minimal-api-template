@@ -76,6 +76,27 @@ dotnet test tests/ProjectName.UnitTests/ProjectName.UnitTests.csproj
 dotnet test tests/ProjectName.IntegrationTests/ProjectName.IntegrationTests.csproj   # needs Docker
 ```
 
+## Releasing
+
+After CI has passed for a commit on `main`, push a tag `vX.Y.Z` (or
+`vX.Y.Z-rc.1`) on it. The release builds the API image, smoke tests it
+against MongoDB (`.github/scripts/smoke-test.sh`), publishes that same image
+to `ghcr.io/<owner>/<repository>` and creates a GitHub Release with the image
+digest, an SBOM and build provenance. An existing version is never overwritten.
+The optional worker image is not published.
+
+The steps are in a shared workflow,
+[release-workflows](https://github.com/yaeouk-rajab/release-workflows), pinned
+to a commit in `.github/workflows/release.yml`. To stop depending on it, copy
+its `container-release.yml` into this repository and point `uses:` at the copy.
+
+The shared workflow signs the image, so verify with it as the signer:
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/<repository>@<digest> \
+  --repo <owner>/<repository> --signer-repo yaeouk-rajab/release-workflows
+```
+
 ## Security
 
 See `SECURITY.md`. Dated vulnerability-scanner exemptions go in
